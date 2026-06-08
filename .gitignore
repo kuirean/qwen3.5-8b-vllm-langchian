@@ -1,0 +1,31 @@
+# 模型权重文件 (>8GB)
+Qwen3___5-4B/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+*.egg-info/
+
+# 环境变量（按需创建 .env.example）
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# 缓存
+.cache/
+~/.cache/
+
+# 临时文件
+*.tmp
+*.log
+data.db
+
+# Docker
+docker-compose.yml
+
+# 测试输出
+*.safetensors

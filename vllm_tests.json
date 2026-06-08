@@ -1,0 +1,119 @@
+{
+    "_说明": "vLLM API 常用对话测试集 —— 通过 curl 调用 http://localhost:8000/v1/chat/completions",
+    "_通用命令": "curl -s http://localhost:8000/v1/chat/completions -H 'Content-Type: application/json' -d @vllm_tests.json#/test_xxx | python3 -m json.tool",
+
+    "test_simple_chat": {
+        "model": "Qwen3.5-4B",
+        "messages": [
+            { "role": "user", "content": "你好，请用一句话介绍你自己" }
+        ],
+        "temperature": 0.7,
+        "max_tokens": 200
+    },
+
+    "test_chinese_qa": {
+        "model": "Qwen3.5-4B",
+        "messages": [
+            { "role": "user", "content": "请解释一下什么是机器学习中的「过拟合」，并举一个生活化的例子" }
+        ],
+        "temperature": 0.7,
+        "max_tokens": 500
+    },
+
+    "test_code_generation": {
+        "model": "Qwen3.5-4B",
+        "messages": [
+            { "role": "user", "content": "用 Python 写一个函数，将一个列表中的所有嵌套列表扁平化，例如 [1, [2, [3, 4]], 5] → [1, 2, 3, 4, 5]" }
+        ],
+        "temperature": 0.3,
+        "max_tokens": 600
+    },
+
+    "test_translation": {
+        "model": "Qwen3.5-4B",
+        "messages": [
+            { "role": "system", "content": "你是一个专业翻译助手，将用户输入翻译为英文，只输出翻译结果" },
+            { "role": "user", "content": "人工智能正在深刻改变我们的工作和生活方式" }
+        ],
+        "temperature": 0.3,
+        "max_tokens": 200
+    },
+
+    "test_multi_turn": {
+        "model": "Qwen3.5-4B",
+        "messages": [
+            { "role": "user", "content": "我叫小明，我今年25岁" },
+            { "role": "assistant", "content": "你好小明！很高兴认识你。有什么我可以帮你的吗？" },
+            { "role": "user", "content": "我刚才告诉你我叫什么名字？我多大？" }
+        ],
+        "temperature": 0.7,
+        "max_tokens": 300
+    },
+
+    "test_summary": {
+        "model": "Qwen3.5-4B",
+        "messages": [
+            { "role": "system", "content": "你是一个文本摘要助手，用一句话概括用户提供的内容" },
+            { "role": "user", "content": "Transformer 架构由 Vaswani 等人在 2017 年的论文《Attention Is All You Need》中首次提出。它完全基于注意力机制，摒弃了传统的循环神经网络和卷积神经网络。Transformer 的核心创新是自注意力机制和多头注意力机制，能够并行处理序列中的所有位置，大幅提升了训练效率和模型性能。这一架构已成为现代大语言模型的基础，包括 GPT、BERT、LLaMA 等知名模型都基于 Transformer 架构。" }
+        ],
+        "temperature": 0.5,
+        "max_tokens": 200
+    },
+
+    "test_tool_calling": {
+        "model": "Qwen3.5-4B",
+        "messages": [
+            { "role": "user", "content": "列出 /mnt/16T/DATA/AI/Qwen3_chat 目录下所有的 .sh 文件" }
+        ],
+        "tools": [
+            {
+                "type": "function",
+                "function": {
+                    "name": "list_directory",
+                    "description": "列出指定目录中的所有文件和文件夹",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "path": { "type": "string", "description": "要列出的目录路径" },
+                            "pattern": { "type": "string", "description": "可选的文件名过滤模式，如 *.sh" }
+                        },
+                        "required": ["path"]
+                    }
+                }
+            }
+        ],
+        "tool_choice": "auto",
+        "temperature": 0.7,
+        "max_tokens": 500
+    },
+
+    "test_streaming": {
+        "model": "Qwen3.5-4B",
+        "messages": [
+            { "role": "user", "content": "用三句话介绍 Linux 操作系统的优势" }
+        ],
+        "stream": true,
+        "temperature": 0.7,
+        "max_tokens": 300
+    },
+
+    "test_system_prompt": {
+        "model": "Qwen3.5-4B",
+        "messages": [
+            { "role": "system", "content": "你是一个 Linux 运维专家，回答要简洁、专业、可操作。使用中文回答。" },
+            { "role": "user", "content": "如何查看当前系统的磁盘使用情况？" }
+        ],
+        "temperature": 0.5,
+        "max_tokens": 400
+    },
+
+    "test_json_output": {
+        "model": "Qwen3.5-4B",
+        "messages": [
+            { "role": "user", "content": "列出3种Python常见的数据结构，每种给一个简短描述。以 JSON 格式输出，格式为 [{\"name\": \"...\", \"description\": \"...\"}]" }
+        ],
+        "temperature": 0.3,
+        "max_tokens": 400,
+        "response_format": { "type": "json_object" }
+    }
+}
