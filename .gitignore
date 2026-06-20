@@ -11,6 +11,11 @@ __pycache__/
 # 环境变量（按需创建 .env.example）
 .env
 
+# API 密钥（私密文件，不提交）
+API/deepseek/api.txt
+API/huoshan/ApiKey.txt
+API/huoshan/AccessKey.txt
+
 # IDE
 .vscode/
 .idea/

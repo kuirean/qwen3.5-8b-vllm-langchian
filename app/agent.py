@@ -5,14 +5,14 @@ Chat Agent —— 手动 ReAct 循环 + 多策略工具解析
 import re, json
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
-from app.config import VLLM_BASE_URL, VLLM_MODEL
+from app.config import VLLM_BASE_URL, VLLM_ENABLE_THINKING, VLLM_MAX_TOKENS, VLLM_MODEL
 from app.tools import ALL_TOOLS
 from app.skills.manager import skill_manager
 
 TOOL_DESC = "\n".join(f"- {t.name}: {t.description}" for t in ALL_TOOLS)
 TOOL_NAMES = [t.name for t in ALL_TOOLS]
 
-SYSTEM_PROMPT = f"""你是 Qwen 智能助手，具备工具调用能力。
+SYSTEM_PROMPT = f"""你是 Qwen 智能助手，具备工具调用能力。你运行在 Windows 系统上。
 
 ## 工具
 {TOOL_DESC}
@@ -39,8 +39,10 @@ SYSTEM_PROMPT = f"""你是 Qwen 智能助手，具备工具调用能力。
 </tool>
 
 ## 规则
+- ⚠️ 你运行在 Windows 系统！终端命令必须使用 Windows 命令（如 ipconfig 而非 ifconfig, dir 而非 ls, python 而非 python3）
 - ⚠️ 遇到"今天""最近""现在""当前"等时间词，第一步必须调用 get_current_datetime（无参数）
 - 翻译用 translate_text，参数格式: "文本|目标语言"
+- 读取项目文档用 read_document，参数是相对项目根目录的路径；查询支持类型用 list_supported_document_types
 - 系统操作用 run_terminal
 - 脚本用 run_script
 - 简单问答直接回复，不调用工具"""
@@ -51,7 +53,11 @@ class ChatAgent:
     def __init__(self):
         self.llm = ChatOpenAI(
             base_url=VLLM_BASE_URL, api_key="not-needed",
-            model=VLLM_MODEL, temperature=0.7, max_tokens=4096,
+            model=VLLM_MODEL, temperature=0.7, max_tokens=VLLM_MAX_TOKENS,
+            extra_body={
+                "top_k": 20,
+                "chat_template_kwargs": {"enable_thinking": VLLM_ENABLE_THINKING},
+            },
         )
         self.history: list = []
 
@@ -140,5 +146,3 @@ class ChatAgent:
 
 
 agent = ChatAgent()
-
-

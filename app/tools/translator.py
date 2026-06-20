@@ -3,7 +3,7 @@
 """
 from langchain.tools import tool
 from langchain_openai import ChatOpenAI
-from app.config import VLLM_BASE_URL, VLLM_MODEL
+from app.config import VLLM_BASE_URL, VLLM_ENABLE_THINKING, VLLM_MODEL, VLLM_TRANSLATE_MAX_TOKENS
 
 
 @tool
@@ -20,7 +20,11 @@ def translate_text(text: str, target_language: str = "中文") -> str:
             api_key="not-needed",
             model=VLLM_MODEL,
             temperature=0.1,
-            max_tokens=2048,
+            max_tokens=VLLM_TRANSLATE_MAX_TOKENS,
+            extra_body={
+                "top_k": 20,
+                "chat_template_kwargs": {"enable_thinking": VLLM_ENABLE_THINKING},
+            },
         )
         prompt = f"请将以下文本翻译成{target_language}，只输出翻译结果，不要加任何解释：\n\n{text}"
         result = llm.invoke(prompt)

@@ -3,18 +3,18 @@
 """
 import subprocess
 from langchain.tools import tool
-from app.config import COMMAND_TIMEOUT
+from app.config import COMMAND_TIMEOUT, PROJECT_ROOT
 
 # 安全白名单：禁止的危险命令前缀
-BLOCKED_PREFIXES = ["rm -rf /", "mkfs.", "dd if=", ":(){ :|:& };:", "> /dev/sda"]
+BLOCKED_PREFIXES = ["rm -rf /", "mkfs.", "dd if=", ":(){ :|:& };:", "> /dev/sda", "del /f /s C:\\", "format C:"]
 
 
 @tool
 def run_terminal(command: str) -> str:
     """
-    在服务器终端中执行一条 shell 命令并返回输出。
+    在终端中执行一条命令并返回输出。
     适用场景：查看文件、系统信息、进程管理、网络诊断等。
-    ⚠️ 危险命令（如 rm -rf /）会被自动拦截。
+    ⚠️ 危险命令会被自动拦截。
 
     参数 command: 要执行的 shell 命令
     返回: 命令的标准输出和错误输出（如有）
@@ -27,7 +27,7 @@ def run_terminal(command: str) -> str:
     try:
         result = subprocess.run(
             command, shell=True, capture_output=True, text=True,
-            timeout=COMMAND_TIMEOUT, cwd="/mnt/16T/DATA/AI/Qwen3_chat",
+            timeout=COMMAND_TIMEOUT, cwd=PROJECT_ROOT,
         )
         output = result.stdout
         if result.stderr:

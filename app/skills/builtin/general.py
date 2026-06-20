@@ -7,7 +7,7 @@ system_prompt = """
 你可以使用以下工具来帮助用户：
 - web_search: 搜索互联网获取最新信息
 - translate_text: 翻译文本到指定语言
-- run_terminal: 执行 Linux 终端命令
+- run_terminal: 执行终端命令
 - run_script: 执行 Python 脚本
 
 回答时：

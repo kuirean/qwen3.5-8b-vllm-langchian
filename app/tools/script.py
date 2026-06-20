@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 import os
 from langchain.tools import tool
-from app.config import SCRIPT_TIMEOUT
+from app.config import SCRIPT_TIMEOUT, PYTHON_BIN, PROJECT_ROOT
 
 
 @tool
@@ -26,10 +26,10 @@ def run_script(code: str) -> str:
             tmp_path = f.name
 
         result = subprocess.run(
-            ["python3", tmp_path],
+            [PYTHON_BIN, tmp_path],
             capture_output=True, text=True,
             timeout=SCRIPT_TIMEOUT,
-            cwd="/mnt/16T/DATA/AI/Qwen3_chat",
+            cwd=PROJECT_ROOT,
         )
         os.unlink(tmp_path)  # 清理临时文件
 

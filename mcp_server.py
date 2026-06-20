@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 
 from mcp.server.fastmcp import FastMCP
+from app.utils.document_reader import read_document_path, supported_document_types
 
 # 创建 FastMCP 服务器实例
 mcp = FastMCP(
@@ -20,7 +21,7 @@ mcp = FastMCP(
 )
 
 # 工具的安全白名单目录（不允许操作此目录之外的文件）
-SAFE_ROOT = os.environ.get("MCP_SAFE_ROOT", "/mnt/16T/DATA/AI/Qwen3_chat")
+SAFE_ROOT = os.environ.get("MCP_SAFE_ROOT", os.path.dirname(os.path.abspath(__file__)))
 # 是否允许执行命令（0=禁用, 1=启用）
 ALLOW_COMMAND = os.environ.get("MCP_ALLOW_COMMAND", "1") == "1"
 
@@ -79,6 +80,26 @@ def read_file(path: str) -> str:
         return content
     except Exception as e:
         return f"错误：{e}"
+
+
+@mcp.tool()
+def read_document(path: str, max_chars: int = 50000) -> str:
+    """
+    读取常见文档内容，支持 txt/md/json/csv/代码/PDF/DOCX 等格式。
+
+    Args:
+        path: 相对于安全根目录的文档路径
+        max_chars: 最大返回字符数，默认 50000
+    """
+    return read_document_path(path, max_chars=max_chars, safe_root=SAFE_ROOT)
+
+
+@mcp.tool()
+def list_supported_document_types() -> str:
+    """
+    查看 read_document 支持的文档类型。
+    """
+    return "支持的文档类型: " + supported_document_types()
 
 
 @mcp.tool()
